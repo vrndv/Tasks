@@ -1,0 +1,90 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ──────────────────────────────────────────────────────
+    // tasks/{taskId} fields (relevant ones):
+    //   ownerId   string
+    //   shareId   string | null   ← set when a share link exists,
+    //                                cleared (null) when revoked
+    // ──────────────────────────────────────────────────────
+    match /tasks/{taskId} {
+
+      // Owner: full read access to their own tasks.
+      allow read: if isOwner(resource.data.ownerId);
+
+      // Shared, read-only access: granted if the task has a
+      // shareId AND the corresponding shares/{shareId} doc
+      // exists and is active. This is a get(), which rules CAN
+      // do — unlike a "find share where taskId == X" query,
+      // which rules cannot do.
+      allow read: if resource.data.shareId != null
+                  && isActiveShare(resource.data.shareId, taskId);
+
+      allow create: if isSignedIn()
+                    && request.resource.data.ownerId == request.auth.uid;
+
+      // Owner can update, EXCEPT they must not forge ownership
+      // away from themselves. shareId changes also flow through
+      // here since the owner is the one linking/unlinking shares
+      // (see shares/{shareId} create/delete below, which also
+      // patches this field — see SETUP.md for the transaction).
+      allow update: if isOwner(resource.data.ownerId)
+                    && request.resource.data.ownerId == resource.data.ownerId;
+
+      allow delete: if isOwner(resource.data.ownerId);
+    }
+
+    // ──────────────────────────────────────────────────────
+    // shares/{shareId} fields:
+    //   taskId     string
+    //   ownerId    string
+    //   active     bool
+    //   createdAt  timestamp
+    // ──────────────────────────────────────────────────────
+    match /shares/{shareId} {
+
+      // Anyone holding the link can fetch the share doc directly
+      // by ID. No collection query is allowed (see `list: false`),
+      // so the set of valid shareIds isn't enumerable — you can
+      // only land on one by already having the link.
+      allow get: if true;
+      allow list: if false;
+
+      // Only the owner of the referenced task can create a share,
+      // and only naming themselves as owner.
+      allow create: if isSignedIn()
+                    && request.resource.data.ownerId == request.auth.uid
+                    && request.resource.data.taskId is string
+                    && getTask(request.resource.data.taskId).data.ownerId == request.auth.uid;
+
+      // Only the owner can revoke (flip active:false) or edit it.
+      // taskId/ownerId are immutable after creation.
+      allow update: if isOwner(resource.data.ownerId)
+                    && request.resource.data.taskId == resource.data.taskId
+                    && request.resource.data.ownerId == resource.data.ownerId;
+
+      allow delete: if isOwner(resource.data.ownerId);
+    }
+
+    // ── helpers ────────────────────────────────────────────
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(ownerId) {
+      return isSignedIn() && request.auth.uid == ownerId;
+    }
+
+    function getTask(taskId) {
+      return get(/databases/$(database)/documents/tasks/$(taskId));
+    }
+
+    function isActiveShare(shareId, taskId) {
+      let share = get(/databases/$(database)/documents/shares/$(shareId));
+      return share.data.active == true
+          && share.data.taskId == taskId;
+    }
+  }
+}

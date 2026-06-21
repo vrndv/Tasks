@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "649744681607",
+    "project_id": "tide-2294b",
+    "storage_bucket": "tide-2294b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:649744681607:android:6daddf451d0fc5d7258622",
+        "android_client_info": {
+          "package_name": "com.example.tide"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCH2nHY-cCfg0SDVWJ94t6yemOCO4OJe8A"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

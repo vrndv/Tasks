@@ -1,0 +1,63 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# Flutter/Dart/Pub related
+TideApp/**/doc/api/
+TideApp/**/ios/Flutter/.last_build_id
+TideApp/.dart_tool/
+TideApp/.flutter-plugins-dependencies
+TideApp/.pub-cache/
+TideApp/.pub/
+TideApp/build/
+TideApp/coverage/
+
+# Symbolication related
+TideApp/app.*.symbols
+
+# Obfuscation related
+TideApp/app.*.map.json
+
+# Android Studio build outputs
+TideApp/android/app/debug
+TideApp/android/app/profile
+TideApp/android/app/release
+
+# Sensitive file
+TideApp/**/serviceAccountKey.json
+TideWeb/serviceAccountKey.json
+TideWeb/node_modules/
+TideWeb/.env
+TideWeb/.env.*
+TideWeb/dist/
+TideWeb/build/
+TideWeb/out/
+TideWeb/coverage/
+
+# Logs
+TideWeb/*.log
+TideWeb/logs/
+
+# Editor files
+TideWeb/.vscode/
+TideWeb/.idea/
+
+# OS files
+.DS_Store
+Thumbs.db

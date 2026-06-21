@@ -1,0 +1,12 @@
+{
+  "name": "tide-overdue-notifier",
+  "version": "1.0.0",
+  "description": "Long-running Node service that watches Firestore tasks and sends FCM push notifications when they become overdue. Runs as a substitute for a Cloud Function, for use on Firebase's free Spark plan.",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.0.0"
+  }
+}
